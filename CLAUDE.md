@@ -14,6 +14,10 @@ Update it when work starts, finishes or gets blocked.
 - Apple silicon, macOS 14+. Bundle ID `me.sheatsley.stagehand`.
 - Editor: VS Code with the Swift extension.
 - The `ld: search path … CommandLineTools …` warning during builds is harmless.
+- `Brewfile` and `bootstrap-notes.txt` declare setup for Ryan's dotfiles
+  bootstrap: plain `brew "…"` lines only (no taps, options or Ruby), for
+  releases (`gh`, `gnupg`). Ryan pins the Brewfile's SHA-256, so call out any
+  change to it in the PR description.
 - Builds, testing and releases happen on Ryan's Mac. A cloud session can edit
   code but cannot build or run it.
 
