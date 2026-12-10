@@ -10,7 +10,7 @@ Stagehand project ledger.
 - [ ] Check the log for `Already connected: unknown`. SidecarCore on Golden
       Gate can't report connected devices, so the false "Couldn't Connect"
       status could return.
-- [ ] Before the next release: add an empty `## [Unreleased]` section to
+- [x] Before the next release: add an empty `## [Unreleased]` section to
       `CHANGELOG.md` and fix the bottom links (add `[0.2.0]`).
 - [ ] Confirm whether `brew audit` accepts the build-from-source formula. If
       rejected, adjust it or keep only the cask. (Ryan decides.)
