@@ -7,7 +7,6 @@
 # Optional environment overrides (used by the release script):
 #   STAGEHAND_VERSION   version string (default: latest git tag without the "v", else 0.0.0)
 #   STAGEHAND_COMMIT    build identifier (default: short commit hash, plus -dirty if modified)
-#   SWIFT_BUILD_FLAGS   extra flags for `swift build`
 set -euo pipefail
 
 # App metadata
@@ -39,10 +38,8 @@ fi
 COPYRIGHT="© $(date +%Y) $DEVELOPER. Released under the $LICENSE_NAME."
 
 # Compile the release binary for Apple silicon
-# shellcheck disable=SC2086  # SWIFT_BUILD_FLAGS is intentionally word-split
-swift build -c release --arch arm64 ${SWIFT_BUILD_FLAGS:-}
-# shellcheck disable=SC2086
-BIN_DIR="$(swift build -c release --arch arm64 ${SWIFT_BUILD_FLAGS:-} --show-bin-path)"
+swift build -c release --arch arm64
+BIN_DIR="$(swift build -c release --arch arm64 --show-bin-path)"
 
 # Assemble a fresh bundle
 APP="build/$NAME.app"
