@@ -15,6 +15,9 @@ Stagehand project ledger.
 - [x] Confirm whether `brew audit` accepts the build-from-source formula. It
       passed, but Ryan decided to drop it and keep only the cask (2026-12-10).
       The tap loses it on the next `scripts/update-tap.sh` run.
+- [ ] Release 0.3.0: after merging the changelog PR, run
+      `make release VERSION=0.3.0`, then confirm `scripts/update-tap.sh`
+      removed `Formula/stagehand.rb` from the tap and its `make check` passes.
 - [ ] App icon: macOS 26+ may shrink icons not made in Icon Composer onto a
       gray tile. Convert it if that happens.
 

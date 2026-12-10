@@ -6,6 +6,8 @@ All notable changes to Stagehand are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-10
+
 ### Removed
 
 - The Homebrew formula that built Stagehand from source. Install the prebuilt app with the cask instead. If you installed with `brew install sheatsley/tap/stagehand` (without `--cask`), switch with `brew uninstall sheatsley/tap/stagehand && brew install --cask sheatsley/tap/stagehand`.
@@ -37,6 +39,7 @@ All notable changes to Stagehand are documented here. The format follows
 - Open at Login toggle.
 - About window with version, build, and license details.
 
-[Unreleased]: https://github.com/sheatsley/stagehand/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/sheatsley/stagehand/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/sheatsley/stagehand/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/sheatsley/stagehand/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/sheatsley/stagehand/releases/tag/v0.1.0
