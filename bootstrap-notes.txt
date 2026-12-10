@@ -1,3 +1,5 @@
 # Manual steps, printed once by the dotfiles bootstrap after cloning.
 xcode-select --install
 gh auth login
+gh auth setup-git
+brew tap sheatsley/tap && brew trust sheatsley/tap
