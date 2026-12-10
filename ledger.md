@@ -12,8 +12,9 @@ Stagehand project ledger.
       status could return.
 - [x] Before the next release: add an empty `## [Unreleased]` section to
       `CHANGELOG.md` and fix the bottom links (add `[0.2.0]`).
-- [ ] Confirm whether `brew audit` accepts the build-from-source formula. If
-      rejected, adjust it or keep only the cask. (Ryan decides.)
+- [x] Confirm whether `brew audit` accepts the build-from-source formula. It
+      passed, but Ryan decided to drop it and keep only the cask (2026-12-10).
+      The tap loses it on the next `scripts/update-tap.sh` run.
 - [ ] App icon: macOS 26+ may shrink icons not made in Icon Composer onto a
       gray tile. Convert it if that happens.
 

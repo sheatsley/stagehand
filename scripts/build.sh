@@ -4,10 +4,10 @@
 # the app icon if Resources/AppIcon.png exists, and ad-hoc signs the result.
 # Output: build/Stagehand.app. Usage: scripts/build.sh
 #
-# Optional environment overrides (used by the release script and the Homebrew formula):
+# Optional environment overrides (used by the release script):
 #   STAGEHAND_VERSION   version string (default: latest git tag without the "v", else 0.0.0)
 #   STAGEHAND_COMMIT    build identifier (default: short commit hash, plus -dirty if modified)
-#   SWIFT_BUILD_FLAGS   extra flags for `swift build` (Homebrew passes --disable-sandbox)
+#   SWIFT_BUILD_FLAGS   extra flags for `swift build`
 set -euo pipefail
 
 # App metadata

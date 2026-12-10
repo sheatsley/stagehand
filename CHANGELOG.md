@@ -6,6 +6,10 @@ All notable changes to Stagehand are documented here. The format follows
 
 ## [Unreleased]
 
+### Removed
+
+- The Homebrew formula that built Stagehand from source. Install the prebuilt app with the cask instead. If you installed with `brew install sheatsley/tap/stagehand` (without `--cask`), switch with `brew uninstall sheatsley/tap/stagehand && brew install --cask sheatsley/tap/stagehand`.
+
 ## [0.2.0] - 2026-11-13
 
 ### Added

@@ -48,7 +48,7 @@ If the tap step fails, the GitHub release is already published. Fix
 - `scripts/build.sh` fills version, commit and copyright into the
   `Resources/Info.plist` template; don't hard-code them there.
 - Credit SidecarLauncher in the README.
-- The Homebrew cask and formula are generated from `packaging/homebrew/`. Fix
+- The Homebrew cask is generated from `packaging/homebrew/`. Fix
   tap problems there, never in the `sheatsley/homebrew-tap` repo directly and
   never through GitHub's web interface (the tap refuses an unsigned `HEAD`).
 - Releases are local. No GitHub Actions.
@@ -60,6 +60,8 @@ If the tap step fails, the GitHub release is already published. Fix
 - Native UI: standard macOS menu items modeled on Time Machine's, an About
   window mirroring About This Mac, and a template-image menu bar icon.
 - Swift package plus shell scripts, Command Line Tools only, no Xcode project.
+- Homebrew ships the cask only. The build-from-source formula was dropped
+  after 0.2.0 because it can never go upstream.
 - Stay compliant with Homebrew's rules. The long-term goal is an official
   homebrew/cask entry, blocked on notarization and notability.
 - The Apple Developer account is deferred, so the app stays ad-hoc signed.

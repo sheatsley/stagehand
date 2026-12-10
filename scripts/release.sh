@@ -59,7 +59,7 @@ gh release create "$TAG" "$ZIP" \
     --notes "$NOTES" \
     --verify-tag
 
-# Point the Homebrew cask and formula at the new release
+# Point the Homebrew cask at the new release
 scripts/update-tap.sh "$VERSION" "$ZIP_SHA"
 
 echo "Released $NAME $VERSION: https://github.com/$REPO/releases/tag/$TAG"
