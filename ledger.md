@@ -9,8 +9,7 @@ Stagehand project ledger.
 None.
 
 ### Decide
-- [ ] W-2 Pin the Brewfile SHA-256 and turn Stagehand on in the dotfiles bootstrap
-  SHA-256: ca736cae765456c2f11348763927a385b6baee9a0ca59fbf07624d5ebe6d8132
+None.
 
 ## Open TODOs
 
@@ -29,6 +28,8 @@ None.
 - `Brewfile` and `bootstrap-notes.txt` added (PRs 6 and 7).
 - W-1 App icon on macOS 27: no gray tile. The menu bar icon and Finder search
   look right, and Stagehand has no Dock icon (Ryan, 2026-12-12).
+- W-2 Brewfile SHA-256 pinned in the dotfiles bootstrap (Ryan, 2026-12-12).
+  SHA-256: ca736cae765456c2f11348763927a385b6baee9a0ca59fbf07624d5ebe6d8132
 
 ## Ideas (undecided)
 
