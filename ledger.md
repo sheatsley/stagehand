@@ -6,9 +6,7 @@ Stagehand project ledger.
 ## Waiting on Ryan
 
 ### Check
-- [ ] W-1 App icon on macOS 27: does it sit on a gray tile?
-  macOS 26+ may shrink icons not made in Icon Composer onto a gray tile.
-  If it looks fine, drop this item. If not, convert the icon with Icon Composer.
+None.
 
 ### Decide
 - [ ] W-2 Pin the Brewfile SHA-256 and turn Stagehand on in the dotfiles bootstrap
@@ -29,6 +27,8 @@ None.
 - Released 0.3.0 (2026-12-10). The tap has cask 0.3.0 and no
   `Formula/stagehand.rb`.
 - `Brewfile` and `bootstrap-notes.txt` added (PRs 6 and 7).
+- W-1 App icon on macOS 27: no gray tile. The menu bar icon and Finder search
+  look right, and Stagehand has no Dock icon (Ryan, 2026-12-12).
 
 ## Ideas (undecided)
 
