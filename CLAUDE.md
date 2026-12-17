@@ -99,6 +99,9 @@ If the tap step fails, the GitHub release is already published. Fix
 - Automatic restore stays; it works fine in daily use (Ryan, 2026-12-09).
 - One saved snapshot. No layout profiles, watchdogs or toggles. If automatic
   restore gets annoying, remove it rather than add settings.
+- No "Show Log" menu item; the README says where the log is (Ryan, 2026-12-16).
+- The changelog's `[Unreleased]` section is renamed in the release's pull
+  request, not by `release.sh` (Ryan, 2026-12-16).
 - Native UI: standard macOS menu items modeled on Time Machine's, an About
   window mirroring About This Mac, and a template-image menu bar icon.
 - Swift package plus shell scripts, Command Line Tools only, no Xcode project.
