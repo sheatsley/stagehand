@@ -73,12 +73,12 @@ To give the app an icon, add a 1024×1024 `Resources/AppIcon.png`. The build con
 
 Releases are built and published from a Mac. No CI is involved.
 
-1. Move the changes under `[Unreleased]` in `CHANGELOG.md` into a new `## [X.Y.Z]` section, then commit and push to `main`.
+1. Move the changes under `[Unreleased]` in `CHANGELOG.md` into a new `## [X.Y.Z]` section, and merge that into `main`.
 2. Run `make release VERSION=X.Y.Z`.
 
-The release script checks that the repo is clean and in sync with GitHub. It then builds and zips the app, makes a signed tag for the commit, and publishes a GitHub release with the zip attached and the changelog section as notes. Finally, it updates the cask in the [sheatsley/tap](https://github.com/sheatsley/homebrew-tap) tap. It runs the tap's checks (`brew style`, `brew audit --strict --online`, `brew livecheck`), then commits with a signature and pushes. If a check fails, the release stays published but the tap is left unchanged. Fix `packaging/homebrew/` and run `scripts/update-tap.sh X.Y.Z <zip sha256>` again.
+The release script checks that the repo is clean and in sync with `origin`. It then builds and zips the app, makes a signed tag for the commit, and publishes a GitHub release with the zip attached and the changelog section as notes. Finally, it updates the cask in the [sheatsley/tap](https://github.com/sheatsley/homebrew-tap) tap. It runs the tap's checks (`brew style`, `brew audit --strict --online`, `brew livecheck`), then commits with a signature and pushes. If a check fails, the release stays published but the tap is left unchanged. Fix `packaging/homebrew/` and run `scripts/update-tap.sh X.Y.Z <zip sha256>` again. Set `STAGEHAND_TAP_DIR` to your clone of the tap to commit there instead of in Homebrew's own clone.
 
-One-time setup: install the [GitHub CLI](https://cli.github.com) and sign in (`brew install gh`, `gh auth login`, `gh auth setup-git`), then `brew tap sheatsley/tap` and `brew trust sheatsley/tap`. Git must be able to sign commits and tags with your key (YubiKey inserted).
+One-time setup: install the [GitHub CLI](https://cli.github.com) and sign in (`brew install gh`, `gh auth login`), then `brew tap sheatsley/tap` and `brew trust sheatsley/tap`. Git must be able to sign commits and tags with your key (YubiKey inserted).
 
 ## How it works
 

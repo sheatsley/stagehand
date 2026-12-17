@@ -1,41 +1,15 @@
 # Stagehand ledger
 
-Status, open TODOs and decisions for this repo. Kept in sync with the
-Stagehand project ledger.
+Only what waits on Ryan, for his Reminders sync, in step with the
+`waiting-on-ryan` issues on Gitea. All other open work is in the issues, and
+decisions are in [`CLAUDE.md`](CLAUDE.md).
 
 ## Waiting on Ryan
 
-### Check
-None.
-
 ### Decide
-None.
-
-## Open TODOs
-
-None.
-
-## Done
-
-- Automatic restore works fine in daily use; keep it (Ryan, 2026-12-09).
-- `Already connected: unknown` doesn't show in the log (Ryan, 2026-12-09).
-  Reopen if it returns.
-- `CHANGELOG.md` has an empty `## [Unreleased]` section and the `[0.2.0]` link.
-- `brew audit` passed the build-from-source formula, but Ryan dropped it and
-  kept only the cask (2026-12-10).
-- Released 0.3.0 (2026-12-10). The tap has cask 0.3.0 and no
-  `Formula/stagehand.rb`.
-- `Brewfile` and `bootstrap-notes.txt` added (PRs 6 and 7).
-- W-1 App icon on macOS 27: no gray tile. The menu bar icon and Finder search
-  look right, and Stagehand has no Dock icon (Ryan, 2026-12-12).
-- W-2 Brewfile SHA-256 pinned in the dotfiles bootstrap (Ryan, 2026-12-12).
-  SHA-256: ca736cae765456c2f11348763927a385b6baee9a0ca59fbf07624d5ebe6d8132
-
-## Ideas (undecided)
-
-- `release.sh` renames the Unreleased section and updates links automatically.
-- A "Show Log" menu item.
-
-## Decisions
-
-See "Locked decisions" in [`CLAUDE.md`](CLAUDE.md).
+- [ ] W-3 Should release.sh rename the Unreleased section by itself?
+  Recommend no: Claude makes that edit in a pull request anyway.
+  https://gitea.lan:3000/sheatsley/stagehand/issues/2
+- [ ] W-4 Should the menu get a Show Log item?
+  Recommend no: simplicity first, and the README says where the log is.
+  https://gitea.lan:3000/sheatsley/stagehand/issues/3

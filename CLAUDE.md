@@ -4,8 +4,10 @@ Native macOS menu bar app that reconnects Sidecar after the screen locks and
 saves and restores Stage Manager stages. Simplicity and a native look matter
 more than features.
 
-Project status, open TODOs and undecided ideas live in [`ledger.md`](ledger.md).
-Update it when work starts, finishes or gets blocked.
+Open work and undecided ideas are issues on Gitea (`sheatsley/stagehand`), where
+branches and pull requests live too. GitHub has a copy of `main` and the tags,
+and the releases people download. `ledger.md` holds only the items waiting on
+Ryan, for his Reminders sync.
 
 ## Toolchain
 
@@ -18,10 +20,13 @@ Update it when work starts, finishes or gets blocked.
   bootstrap: plain `brew "…"` lines only (no taps, options or Ruby), for
   releases (`gh`, `gnupg`). Ryan pins the Brewfile's SHA-256, so call out any
   change to it in the PR description.
-- Builds, testing and releases happen on Ryan's Mac. A cloud session can edit
-  code but cannot build or run it.
+- Claude's VM runs Linux without Swift, so code written there is neither
+  compiled nor tested. Say so in the pull request and list what Ryan should
+  check; see "Ryan only".
 
 ## Commands
+
+All of these except `make clean` need a Mac.
 
 - `make build`: build `build/Stagehand.app` (runs `scripts/build.sh`).
 - `make run`: build, quit the running copy, and launch the new build.
@@ -31,19 +36,50 @@ Update it when work starts, finishes or gets blocked.
 - To test Open at Login, copy `build/Stagehand.app` into `/Applications` first.
 - There is no automated test suite; test by running the app.
 
+## Ryan only
+
+These can't be done in Claude's VM. Give Ryan the exact command and what to look
+for, and work from what he reports.
+
+- **Build and run:** `make build` and `make run` need macOS with Swift, `sips`,
+  `iconutil`, `plutil` and `codesign`. To try a pull request before merging:
+  `git fetch origin && git switch --detach origin/claude/<topic> && make run`,
+  then `git switch main`.
+- **Test the app:** Sidecar needs the iPad, and Stage Manager, lock and unlock,
+  Open at Login, the menu, the About window and the icons need a real desktop.
+  Ryan sends the end of the log and any screenshots, including new ones for
+  `docs/images/`.
+- **Release:** `make release` needs the Mac, the GPG key on the YubiKey, and `gh`
+  signed in to GitHub. Tags and GitHub releases are Ryan's alone.
+- **Update the tap:** `scripts/update-tap.sh` needs Homebrew, whose checks it
+  runs, and the GPG key.
+- **Check the cask:** `brew style`, `brew audit`, `brew livecheck`, and
+  installing or upgrading it.
+- **Approve `Brewfile`:** Ryan pins its SHA-256 in the dotfiles.
+- **GitHub and Apple accounts:** repository settings, issues from other people,
+  the Apple Developer account, notarization and a homebrew/cask submission.
+
 ## Release flow
 
 1. In `CHANGELOG.md`, move `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD` and update
    the compare links at the bottom.
-2. Merge that change to `main`.
-3. On the Mac, with the GPG signing key available: `make release VERSION=X.Y.Z`.
+   Claude does this in a pull request.
+2. Ryan merges it with `prmerge stagehand <N>`.
+3. Ryan, on an up-to-date `main` in `~/repos/stagehand` on the Mac:
+   `STAGEHAND_TAP_DIR=~/repos/homebrew-tap make release VERSION=X.Y.Z`.
    It builds, zips, makes a signed tag, publishes the GitHub release with the
    changelog section as notes, then runs `scripts/update-tap.sh`.
-4. `brew update && brew upgrade --cask sheatsley/tap/stagehand`.
+4. Ryan: `brew update && brew upgrade --cask sheatsley/tap/stagehand`, once
+   GitHub has the tap's new commit.
+
+Settle issue 1 before the next release. The scripts predate the move to Gitea:
+without `STAGEHAND_TAP_DIR` the tap commit goes straight to GitHub, which stops
+the copy from Gitea, and the GitHub release can fail because the new tag isn't
+there yet.
 
 If the tap step fails, the GitHub release is already published. Fix
 `packaging/homebrew/*.rb`, merge, then rerun the printed
-`scripts/update-tap.sh X.Y.Z <sha256>`.
+`scripts/update-tap.sh X.Y.Z <sha256>`, again with `STAGEHAND_TAP_DIR` set.
 
 ## Repo rules
 
@@ -54,11 +90,13 @@ If the tap step fails, the GitHub release is already published. Fix
 - Credit SidecarLauncher in the README.
 - The Homebrew cask is generated from `packaging/homebrew/`. Fix
   tap problems there, never in the `sheatsley/homebrew-tap` repo directly and
-  never through GitHub's web interface (the tap refuses an unsigned `HEAD`).
+  never through GitHub's web interface (`update-tap.sh` and the dotfiles refuse
+  a tap whose `HEAD` Ryan didn't sign).
 - Releases are local. No GitHub Actions.
 
 ## Locked decisions
 
+- Automatic restore stays; it works fine in daily use (Ryan, 2026-12-09).
 - One saved snapshot. No layout profiles, watchdogs or toggles. If automatic
   restore gets annoying, remove it rather than add settings.
 - Native UI: standard macOS menu items modeled on Time Machine's, an About
