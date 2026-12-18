@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Cuts a Stagehand release from your Mac, doing locally what a CI release job
-# would do: checks the repo is clean and in sync with GitHub, builds the app,
-# zips it, makes a signed tag, publishes a GitHub release with the zip attached
-# and the matching CHANGELOG.md section as notes, then updates the Homebrew tap.
+# would do: checks the repo is clean and in sync with origin, builds the app,
+# zips it, makes a signed tag, waits until Gitea (origin) has passed the tag on
+# to GitHub, publishes a GitHub release with the zip attached and the matching
+# CHANGELOG.md section as notes, then updates the Homebrew tap.
 # Usage: scripts/release.sh X.Y.Z   (or: make release VERSION=X.Y.Z)
 set -euo pipefail
 
@@ -24,7 +25,7 @@ TAG="v$VERSION"
 command -v gh >/dev/null || die "the GitHub CLI is required (brew install gh)"
 gh auth status >/dev/null 2>&1 || die "sign in to GitHub first (gh auth login)"
 
-# Check the repo is on main, clean, in sync with GitHub, and the tag is new
+# Check the repo is on main, clean, in sync with origin, and the tag is new
 [ "$(git rev-parse --abbrev-ref HEAD)" = "main" ] || die "releases are cut from main"
 [ -z "$(git status --porcelain)" ] || die "the working tree has uncommitted changes"
 git fetch --quiet --tags origin main
@@ -51,6 +52,22 @@ ZIP_SHA="$(shasum -a 256 "$ZIP" | awk '{print $1}')"
 git tag --sign "$TAG" -m "$NAME $VERSION"
 git tag --verify "$TAG" >/dev/null 2>&1 || { git tag --delete "$TAG" >/dev/null; die "the signature on tag $TAG did not verify; tag removed, nothing pushed"; }
 git push --quiet origin "$TAG"
+
+# Wait for Gitea to pass the tag on to GitHub: usually seconds, at most its next retry (15 minutes)
+TAG_SHA="$(git rev-parse "refs/tags/$TAG")"
+echo "Waiting for $TAG to reach GitHub..."
+TRIES=0
+until [ "$(git ls-remote "https://github.com/$REPO.git" "refs/tags/$TAG" | cut -f 1)" = "$TAG_SHA" ]; do
+    TRIES=$((TRIES + 1))
+    if [ "$TRIES" -ge 120 ]; then
+        printf '%s\n' "$NOTES" > build/release-notes.md
+        echo "error: $TAG is on origin but not on GitHub after 20 minutes. Once it is there, finish with:" >&2
+        echo "  gh release create $TAG $ZIP --repo $REPO --title '$NAME $VERSION' --notes-file build/release-notes.md --verify-tag" >&2
+        echo "  scripts/update-tap.sh $VERSION $ZIP_SHA" >&2
+        exit 1
+    fi
+    sleep 10
+done
 
 # Publish the GitHub release with the zip attached
 gh release create "$TAG" "$ZIP" \

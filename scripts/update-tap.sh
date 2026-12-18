@@ -8,10 +8,10 @@
 # Usage: scripts/update-tap.sh X.Y.Z <sha256 of Stagehand-X.Y.Z.zip>
 #
 # Optional environment override:
-#   STAGEHAND_TAP_DIR   path to your clone of the tap (default: Homebrew's own clone)
+#   STAGEHAND_TAP_DIR   path to your clone of the tap (default: ~/repos/homebrew-tap)
+# Its origin must be Gitea, which passes main on to GitHub. Homebrew's own clone
+# pushes straight to GitHub, which would stop that copy, so it is refused.
 set -euo pipefail
-
-TAP="sheatsley/tap"
 
 # Print an error and stop
 die() { echo "error: $*" >&2; exit 1; }
@@ -23,11 +23,15 @@ ZIP_SHA="${2:-}"
 [ -n "$VERSION" ] && [ -n "$ZIP_SHA" ] || die "usage: scripts/update-tap.sh X.Y.Z <zip sha256>"
 
 # Find the tap clone (a release must not silently skip it)
-TAP_DIR="${STAGEHAND_TAP_DIR:-$(brew --repository "$TAP" 2>/dev/null || true)}"
-[ -n "$TAP_DIR" ] && [ -d "$TAP_DIR/.git" ] || die "Homebrew tap not found (run: brew tap $TAP, or set STAGEHAND_TAP_DIR)"
+TAP_DIR="${STAGEHAND_TAP_DIR:-$HOME/repos/homebrew-tap}"
+[ -d "$TAP_DIR/.git" ] || die "no clone of the tap at $TAP_DIR (set STAGEHAND_TAP_DIR)"
+case "$(git -C "$TAP_DIR" remote get-url --push origin)" in
+    *github.com*) die "$TAP_DIR pushes to GitHub; use a clone whose origin is Gitea" ;;
+esac
+[ "$(git -C "$TAP_DIR" symbolic-ref --short HEAD)" = "main" ] || die "$TAP_DIR is not on main"
 
 # Bring the tap up to date, and refuse to build on a HEAD you didn't sign
-git -C "$TAP_DIR" pull --ff-only --quiet
+git -C "$TAP_DIR" pull --ff-only --quiet origin main
 [ "$(git -C "$TAP_DIR" log -1 --format=%G?)" = "G" ] || die "the tap's HEAD is not signed by a trusted key; inspect $TAP_DIR before releasing"
 [ -z "$(git -C "$TAP_DIR" status --porcelain)" ] || die "the tap has uncommitted changes; commit or discard them first"
 
@@ -52,6 +56,6 @@ fi
 # Commit (signed, using Homebrew's commit message convention), confirm the signature, and push
 git -C "$TAP_DIR" commit --quiet --gpg-sign -m "stagehand $VERSION"
 git -C "$TAP_DIR" verify-commit HEAD >/dev/null 2>&1 || die "the new tap commit's signature did not verify; not pushing"
-git -C "$TAP_DIR" push --quiet
+git -C "$TAP_DIR" push --quiet origin main
 
 echo "Updated the tap to stagehand $VERSION"

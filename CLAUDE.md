@@ -20,9 +20,8 @@ Ryan, for his Reminders sync.
   bootstrap: plain `brew "…"` lines only (no taps, options or Ruby), for
   releases (`gh`, `gnupg`). Ryan pins the Brewfile's SHA-256, so call out any
   change to it in the PR description.
-- Claude's VM runs Linux without Swift, so code written there is neither
-  compiled nor tested. Say so in the pull request and list what Ryan should
-  check; see "Ryan only".
+- Code from Claude's VM hasn't run on a real Mac. Say so in the pull request and
+  list what Ryan should check; see "Ryan only".
 
 ## Commands
 
@@ -49,8 +48,8 @@ for, and work from what he reports.
   Open at Login, the menu, the About window and the icons need a real desktop.
   Ryan sends the end of the log and any screenshots, including new ones for
   `docs/images/`.
-- **Release:** `make release` needs the Mac, the GPG key on the YubiKey, and `gh`
-  signed in to GitHub. Tags and GitHub releases are Ryan's alone.
+- **Release:** `make release` needs the Mac, the GPG key on the YubiKey, and the
+  GitHub token for `gh`. Tags and GitHub releases are Ryan's alone.
 - **Update the tap:** `scripts/update-tap.sh` needs Homebrew, whose checks it
   runs, and the GPG key.
 - **Check the cask:** `brew style`, `brew audit`, `brew livecheck`, and
@@ -66,20 +65,22 @@ for, and work from what he reports.
    Claude does this in a pull request.
 2. Ryan merges it with `prmerge stagehand <N>`.
 3. Ryan, on an up-to-date `main` in `~/repos/stagehand` on the Mac:
-   `STAGEHAND_TAP_DIR=~/repos/homebrew-tap make release VERSION=X.Y.Z`.
-   It builds, zips, makes a signed tag, publishes the GitHub release with the
-   changelog section as notes, then runs `scripts/update-tap.sh`.
+   `gtok github make release VERSION=X.Y.Z` (`gh` needs the GitHub token).
+   It builds, zips, pushes a signed tag to Gitea, waits until Gitea has passed
+   it on to GitHub, publishes the GitHub release with the changelog section as
+   notes, then runs `scripts/update-tap.sh`, which commits to the tap in
+   `~/repos/homebrew-tap` (`STAGEHAND_TAP_DIR` overrides it).
 4. Ryan: `brew update && brew upgrade --cask sheatsley/tap/stagehand`, once
    GitHub has the tap's new commit.
 
-Settle issue 1 before the next release. The scripts predate the move to Gitea:
-without `STAGEHAND_TAP_DIR` the tap commit goes straight to GitHub, which stops
-the copy from Gitea, and the GitHub release can fail because the new tag isn't
-there yet.
+If the tag isn't on GitHub after 20 minutes, the script stops and prints the two
+commands that finish the release. `update-tap.sh` refuses a tap clone that pushes
+to GitHub, such as Homebrew's own: a commit that only GitHub has stops the copy
+from Gitea.
 
 If the tap step fails, the GitHub release is already published. Fix
 `packaging/homebrew/*.rb`, merge, then rerun the printed
-`scripts/update-tap.sh X.Y.Z <sha256>`, again with `STAGEHAND_TAP_DIR` set.
+`scripts/update-tap.sh X.Y.Z <sha256>`.
 
 ## Repo rules
 
