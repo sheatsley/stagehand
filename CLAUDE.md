@@ -4,10 +4,11 @@ Native macOS menu bar app that reconnects Sidecar after the screen locks and
 saves and restores Stage Manager stages. Simplicity and a native look matter
 more than features.
 
-Open work and undecided ideas are issues on Gitea (`sheatsley/stagehand`), where
-branches and pull requests live too. GitHub has a copy of `main` and the tags,
-and the releases people download. `ledger.md` holds only the items waiting on
-Ryan, for his Reminders sync.
+Open work and undecided ideas live only in the issues on Gitea
+(`sheatsley/stagehand`), where branches and pull requests live too. Items
+waiting on Ryan carry the `waiting-on-ryan` label (plus `decide` for a
+question); his Reminders are built from those. GitHub has a copy of `main` and
+the tags, and the releases people download.
 
 ## Toolchain
 
