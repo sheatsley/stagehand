@@ -69,10 +69,12 @@ for, and work from what he reports.
    `gtok github make release VERSION=X.Y.Z` (`gh` needs the GitHub token).
    It builds, zips, pushes a signed tag to Gitea, waits until Gitea has passed
    it on to GitHub, publishes the GitHub release with the changelog section as
-   notes, then runs `scripts/update-tap.sh`, which commits to the tap in
-   `~/repos/homebrew-tap` (`STAGEHAND_TAP_DIR` overrides it).
-4. Ryan: `brew update && brew upgrade --cask sheatsley/tap/stagehand`, once
-   GitHub has the tap's new commit.
+   notes, then runs `scripts/update-tap.sh`. That makes a signed commit in
+   `~/repos/homebrew-tap` (`STAGEHAND_TAP_DIR` overrides it), pushes it as a
+   pull request (`refs/for/main/stagehand-X.Y.Z`), and waits until GitHub has
+   it. The homelab's merger lands it, commit unchanged, once its
+   `security-review` is green, if the tap is in the homelab's `GATED_REPOS`.
+4. Ryan: `brew update && brew upgrade --cask sheatsley/tap/stagehand`.
 
 If the tag isn't on GitHub after 20 minutes, the script stops and prints the two
 commands that finish the release. `update-tap.sh` refuses a tap clone that pushes
@@ -81,7 +83,8 @@ from Gitea.
 
 If the tap step fails, the GitHub release is already published. Fix
 `packaging/homebrew/*.rb`, merge, then rerun the printed
-`scripts/update-tap.sh X.Y.Z <sha256>`.
+`scripts/update-tap.sh X.Y.Z <sha256>`. Rerunning it is safe: it updates the pull
+request if that is still open, and does nothing if the tap has the release.
 
 ## Repo rules
 

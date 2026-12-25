@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # Updates the Stagehand cask in the sheatsley/tap Homebrew tap for a released
 # version, removes the retired build-from-source formula if the tap still has
-# it, checks the tap the way Homebrew's CI would, then commits
-# (signed) and pushes the tap. Called by release.sh after the GitHub release is
-# published, since the checks download the release. If a check fails, the tap is
-# left unchanged: fix packaging/homebrew/ and run this script again by hand.
+# it, checks the tap the way Homebrew's CI would, then commits (signed) and
+# pushes that commit as a pull request, which Gitea merges by itself, commit
+# unchanged, once its security review is green. Waits until GitHub, where
+# Homebrew reads the tap, has the commit. Called by release.sh after the GitHub
+# release is published, since the checks download the release. If a check fails,
+# the tap is left unchanged: fix packaging/homebrew/ and run this script again
+# by hand. Running it again also updates a pull request that is still open.
 # Usage: scripts/update-tap.sh X.Y.Z <sha256 of Stagehand-X.Y.Z.zip>
 #
 # Optional environment override:
@@ -34,6 +37,11 @@ esac
 git -C "$TAP_DIR" pull --ff-only --quiet origin main
 [ "$(git -C "$TAP_DIR" log -1 --format=%G?)" = "G" ] || die "the tap's HEAD is not signed by a trusted key; inspect $TAP_DIR before releasing"
 [ -z "$(git -C "$TAP_DIR" status --porcelain)" ] || die "the tap has uncommitted changes; commit or discard them first"
+[ "$(git -C "$TAP_DIR" rev-parse HEAD)" = "$(git -C "$TAP_DIR" rev-parse origin/main)" ] || die "$TAP_DIR has commits that Gitea's main doesn't; get them merged or remove them first"
+
+# However this script ends, put the clone back on Gitea's main. It is clean and
+# in sync here, so this only undoes the script's own edits and commit.
+trap 'git -C "$TAP_DIR" reset --quiet --hard origin/main' EXIT
 
 # Fill in the cask template
 mkdir -p "$TAP_DIR/Casks"
@@ -46,16 +54,40 @@ if [ -n "$(git -C "$TAP_DIR" ls-files -- Formula/stagehand.rb)" ]; then
     git -C "$TAP_DIR" rm --quiet -- Formula/stagehand.rb
 fi
 
-# Run the tap's checks (style, audit, livecheck); undo the edits if they fail.
-# The tap was clean before this script started, so a hard reset only undoes them.
-if ! "$TAP_DIR/scripts/check.sh"; then
-    git -C "$TAP_DIR" reset --quiet --hard HEAD
-    die "the tap's checks failed (see above); the tap was left unchanged. Fix the cause, then run: scripts/update-tap.sh $VERSION $ZIP_SHA"
+# Nothing to do if the tap already has this release
+if git -C "$TAP_DIR" diff --cached --quiet; then
+    echo "The tap already has stagehand $VERSION"
+    exit 0
 fi
 
-# Commit (signed, using Homebrew's commit message convention), confirm the signature, and push
+# Run the tap's checks (style, audit, livecheck)
+"$TAP_DIR/scripts/check.sh" || die "the tap's checks failed (see above); the tap was left unchanged. Fix the cause, then run: scripts/update-tap.sh $VERSION $ZIP_SHA"
+
+# Commit (signed, using Homebrew's commit message convention) and confirm the signature
 git -C "$TAP_DIR" commit --quiet --gpg-sign -m "stagehand $VERSION"
 git -C "$TAP_DIR" verify-commit HEAD >/dev/null 2>&1 || die "the new tap commit's signature did not verify; not pushing"
-git -C "$TAP_DIR" push --quiet origin main
+COMMIT="$(git -C "$TAP_DIR" rev-parse HEAD)"
+
+# Push it as a pull request (Gitea's AGit flow), or replace the commit of the
+# one still open for this version (force-push). --no-verify skips the tap's
+# pre-push hook: it repeats the two checks above, and because this ref is new on
+# every push it would also go through the tap's whole history, which has a
+# commit GitHub signed.
+git -C "$TAP_DIR" push --no-verify -o force-push origin "HEAD:refs/for/main/stagehand-$VERSION" ||
+    die "could not push to the tap; it was left unchanged. Fix the cause, then run: scripts/update-tap.sh $VERSION $ZIP_SHA"
+
+# Wait for Gitea to merge it and pass it on to GitHub: usually a few minutes
+echo "Waiting for the tap's pull request to be merged and reach GitHub (safe to interrupt)..."
+TRIES=0
+until [ "$(git ls-remote https://github.com/sheatsley/homebrew-tap.git refs/heads/main | cut -f 1)" = "$COMMIT" ]; do
+    TRIES=$((TRIES + 1))
+    if [ "$TRIES" -ge 120 ]; then
+        echo "error: the GitHub release is out, but the tap on GitHub doesn't have stagehand $VERSION after 20 minutes." >&2
+        echo "Look at the pull request (its link is above). If it is only waiting for its review, it merges by itself." >&2
+        echo "If the tap's main has moved on since, run: scripts/update-tap.sh $VERSION $ZIP_SHA" >&2
+        exit 1
+    fi
+    sleep 10
+done
 
 echo "Updated the tap to stagehand $VERSION"
