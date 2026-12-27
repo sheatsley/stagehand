@@ -26,15 +26,17 @@ the tags, and the releases people download.
 
 ## Commands
 
-All of these except `make clean` need a Mac.
+All of these except `make test` and `make clean` need a Mac.
 
 - `make build`: build `build/Stagehand.app` (runs `scripts/build.sh`).
 - `make run`: build, quit the running copy, and launch the new build.
+- `make test`: test the release scripts' guards (`tests/release-scripts.sh`),
+  also on Linux. Run it after changing `scripts/release.sh` or `update-tap.sh`.
 - `make clean`: remove `.build/` and `build/`.
 - `make release VERSION=X.Y.Z`: publish a release (runs `scripts/release.sh`).
 - Logs: `tail -f ~/Library/Logs/Stagehand/stagehand.log`.
 - To test Open at Login, copy `build/Stagehand.app` into `/Applications` first.
-- There is no automated test suite; test by running the app.
+- The app has no automated tests; test it by running it.
 
 ## Ryan only
 
@@ -42,9 +44,18 @@ These can't be done in Claude's VM. Give Ryan the exact command and what to look
 for, and work from what he reports.
 
 - **Build and run:** `make build` and `make run` need macOS with Swift, `sips`,
-  `iconutil`, `plutil` and `codesign`. To try a pull request before merging:
-  `git fetch origin && git switch --detach origin/claude/<topic> && make run`,
-  then `git switch main`.
+  `iconutil`, `plutil` and `codesign`. Trying a pull request before merging runs
+  its code as Ryan, so he reads all of its diff first, then runs it in a
+  throwaway clone, never in `~/repos/stagehand`, where releases are made:
+
+  ```sh
+  cd ~/repos/stagehand && git fetch origin
+  git diff origin/main...origin/claude/<topic>
+  # Only if all of that is fine:
+  TRY="$(mktemp -d)" && git clone -q . "$TRY" &&
+    git -C "$TRY" fetch -q origin refs/remotes/origin/claude/<topic> &&
+    git -C "$TRY" switch -q --detach FETCH_HEAD && make -C "$TRY" run
+  ```
 - **Test the app:** Sidecar needs the iPad, and Stage Manager, lock and unlock,
   Open at Login, the menu, the About window and the icons need a real desktop.
   Ryan sends the end of the log and any screenshots, including new ones for
@@ -74,7 +85,21 @@ for, and work from what he reports.
    pull request (`refs/for/main/stagehand-X.Y.Z`), and waits until GitHub has
    it. The homelab's merger lands it, commit unchanged, once its
    `security-review` is green, if the tap is in the homelab's `GATED_REPOS`.
-4. Ryan: `brew update && brew upgrade --cask sheatsley/tap/stagehand`.
+4. Ryan upgrades, only if the HEAD of Homebrew's own clone of the tap, which comes
+   from GitHub, is signed by his key:
+
+   ```sh
+   brew update
+   if [ "$(git -C "$(brew --repository sheatsley/tap)" log -1 --format='%G? %GP')" = \
+        "G D4FA4A5C5DA6CCB90433D9921A2405C9E6BFBE34" ]; then
+     HOMEBREW_NO_AUTO_UPDATE=1 brew upgrade --cask sheatsley/tap/stagehand
+   else
+     echo "Not upgraded: Ryan's key didn't sign the tap's HEAD"
+   fi
+   ```
+
+`release.sh` refuses a clone whose own git config or hooks would run other code,
+and builds from scratch.
 
 If the tag isn't on GitHub after 20 minutes, the script stops and prints the two
 commands that finish the release. `update-tap.sh` refuses a tap clone that pushes

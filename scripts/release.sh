@@ -21,6 +21,13 @@ VERSION="${1:-}"
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "usage: scripts/release.sh X.Y.Z"
 TAG="v$VERSION"
 
+# Refuse git settings and hooks of this clone's own that would run other code
+# during the release. git status doesn't show them.
+SETTINGS="$(git config --local --name-only --get-regexp '^(gpg|filter|include|includeif)\.|^core\.(fsmonitor|hookspath|sshcommand)$|^dotfiles\.hookspath$' || true)"
+[ -z "$SETTINGS" ] || die "this clone's git config sets ${SETTINGS//$'\n'/ }; remove what you didn't add, or release from a fresh clone"
+HOOKS="$(find "$(git rev-parse --git-common-dir)/hooks" -mindepth 1 ! -name '*.sample' 2>/dev/null || true)"
+[ -z "$HOOKS" ] || die "this clone has git hooks of its own (${HOOKS//$'\n'/ }); remove what you didn't add, or release from a fresh clone"
+
 # Check the GitHub CLI is installed and signed in
 command -v gh >/dev/null || die "the GitHub CLI is required (brew install gh)"
 gh auth status >/dev/null 2>&1 || die "sign in to GitHub first (gh auth login)"
@@ -41,10 +48,11 @@ NOTES="$(awk -v v="$VERSION" '
 ' CHANGELOG.md)"
 [ -n "$(printf '%s' "$NOTES" | tr -d '[:space:]')" ] || die "add a '## [$VERSION]' section to CHANGELOG.md first"
 
-# Build and zip the app (ditto keeps the bundle's metadata intact)
+# Build the app from scratch, since git status doesn't show leftovers in .build,
+# and zip it (ditto keeps the bundle's metadata intact)
+rm -rf .build build
 STAGEHAND_VERSION="$VERSION" scripts/build.sh
 ZIP="build/$NAME-$VERSION.zip"
-rm -f "$ZIP"
 ditto -c -k --keepParent "build/$NAME.app" "$ZIP"
 ZIP_SHA="$(shasum -a 256 "$ZIP" | awk '{print $1}')"
 

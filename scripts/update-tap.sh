@@ -16,8 +16,14 @@
 # pushes straight to GitHub, which would stop that copy, so it is refused.
 set -euo pipefail
 
+# Ryan's GPG key, which signs every commit on the tap's main
+KEY="D4FA4A5C5DA6CCB90433D9921A2405C9E6BFBE34"
+
 # Print an error and stop
 die() { echo "error: $*" >&2; exit 1; }
+
+# Succeed if the tap's HEAD has a good signature by that key, not just by any key gpg trusts
+signed() { [ "$(git -C "$TAP_DIR" log -1 --format='%G? %GP')" = "G $KEY" ]; }
 
 # Work from the repository root and read the arguments
 cd "$(dirname "$0")/.."
@@ -35,7 +41,7 @@ esac
 
 # Bring the tap up to date, and refuse to build on a HEAD you didn't sign
 git -C "$TAP_DIR" pull --ff-only --quiet origin main
-[ "$(git -C "$TAP_DIR" log -1 --format=%G?)" = "G" ] || die "the tap's HEAD is not signed by a trusted key; inspect $TAP_DIR before releasing"
+signed || die "the tap's HEAD is not signed by $KEY; inspect $TAP_DIR before releasing"
 [ -z "$(git -C "$TAP_DIR" status --porcelain)" ] || die "the tap has uncommitted changes; commit or discard them first"
 [ "$(git -C "$TAP_DIR" rev-parse HEAD)" = "$(git -C "$TAP_DIR" rev-parse origin/main)" ] || die "$TAP_DIR has commits that Gitea's main doesn't; get them merged or remove them first"
 
@@ -65,7 +71,7 @@ fi
 
 # Commit (signed, using Homebrew's commit message convention) and confirm the signature
 git -C "$TAP_DIR" commit --quiet --gpg-sign -m "stagehand $VERSION"
-git -C "$TAP_DIR" verify-commit HEAD >/dev/null 2>&1 || die "the new tap commit's signature did not verify; not pushing"
+signed || die "the new tap commit is not signed by $KEY; not pushing"
 COMMIT="$(git -C "$TAP_DIR" rev-parse HEAD)"
 
 # Push it as a pull request (Gitea's AGit flow), or replace the commit of the
