@@ -85,18 +85,10 @@ for, and work from what he reports.
    pull request (`refs/for/main/stagehand-X.Y.Z`), and waits until GitHub has
    it. The homelab's merger lands it, commit unchanged, once its
    `security-review` is green, if the tap is in the homelab's `GATED_REPOS`.
-4. Ryan upgrades, only if the HEAD of Homebrew's own clone of the tap, which comes
-   from GitHub, is signed by his key:
-
-   ```sh
-   brew update
-   if [ "$(git -C "$(brew --repository sheatsley/tap)" log -1 --format='%G? %GP')" = \
-        "G D4FA4A5C5DA6CCB90433D9921A2405C9E6BFBE34" ]; then
-     HOMEBREW_NO_AUTO_UPDATE=1 brew upgrade --cask sheatsley/tap/stagehand
-   else
-     echo "Not upgraded: Ryan's key didn't sign the tap's HEAD"
-   fi
-   ```
+4. Ryan, in his own shell: `brew-upgrade --cask sheatsley/tap/stagehand`. This
+   command from his dotfiles upgrades only if his key signed the newest commit of
+   the tap on GitHub, and checks that before Homebrew loads anything from it. A
+   plain `brew update` or `brew upgrade` doesn't check.
 
 `release.sh` refuses a clone whose own git config or hooks would run other code,
 and builds from scratch.
